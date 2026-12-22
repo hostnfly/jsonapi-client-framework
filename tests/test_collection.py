@@ -7,16 +7,16 @@ from unittest.mock import MagicMock, patch
 from requests import Response
 
 from jsonapi_client.collection import JsonAPICollection, JsonAPISingleton
-from jsonapi_client.schema import JsonAPIResourceSchema
+from jsonapi_client.schema import JsonAPIResourceObject
 
 
 @dataclass
-class Person(JsonAPIResourceSchema):
+class Person(JsonAPIResourceObject):
     full_name: str
 
 
 @dataclass
-class Movie(JsonAPIResourceSchema):
+class Movie(JsonAPIResourceObject):
     title: str
     year: int
     # By default, the Json:API payload contain the identifer only (id and type)
@@ -24,7 +24,7 @@ class Movie(JsonAPIResourceSchema):
 
 
 @dataclass
-class Series(JsonAPIResourceSchema):
+class Series(JsonAPIResourceObject):
     title: str
     seasons: int
 

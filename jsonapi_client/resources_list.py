@@ -4,15 +4,15 @@ from .client import JsonAPIClient
 from .parser import parse
 from .query import JsonAPIFilterValue, JsonAPIIncludeValue, JsonAPIQuery, JsonAPISortValue
 from .resource import deserialize_resource
-from .schema import JsonAPIResourceSchema
+from .schema import JsonAPIResourceObject
 
-T = TypeVar("T", bound=JsonAPIResourceSchema)
+T = TypeVar("T", bound=JsonAPIResourceObject)
 
 
 class JsonAPIResourcesList(Generic[T]):
     def __init__(
         self,
-        schema: type[JsonAPIResourceSchema],
+        schema: type[JsonAPIResourceObject],
         client: JsonAPIClient,
         default_page_size: int | None = None,
         filters: dict[str, JsonAPIFilterValue] | None = None,

@@ -37,6 +37,7 @@ class TestParser(TestCase):
         ))
 
         self.assertEqual(parsed["id"], "1")
+        self.assertEqual(parsed["type"], "movie")
         self.assertEqual(parsed["title"], "Das weiße Band - Eine deutsche Kindergeschichte")
         self.assertEqual(parsed["director"], {"id": "1", "type": "person"})
         self.assertEqual(parsed["characters"], [{"id": "2", "type": "character"}, {"id": "3", "type": "character"}])
@@ -62,8 +63,10 @@ class TestParser(TestCase):
         ))
 
         self.assertEqual(parsed[0]["id"], "1")
+        self.assertEqual(parsed[0]["type"], "movie")
         self.assertEqual(parsed[0]["title"], "Das weiße Band - Eine deutsche Kindergeschichte")
         self.assertEqual(parsed[1]["id"], "2")
+        self.assertEqual(parsed[1]["type"], "movie")
         self.assertEqual(parsed[1]["title"], "Funny Games")
 
     def test_parse_included_recursive(self) -> None:
@@ -154,13 +157,14 @@ class TestParser(TestCase):
         ))
 
         self.assertEqual(parsed["id"], "1")
+        self.assertEqual(parsed["type"], "movie")
         self.assertEqual(parsed["title"], "Das weiße Band - Eine deutsche Kindergeschichte")
-        self.assertEqual(parsed["director"], {"id": "1", "name": "Michael Haneke", "favorite_movie": None})
+        self.assertEqual(parsed["director"], {"id": "1", "type": "person", "name": "Michael Haneke", "favorite_movie": None})
         self.assertEqual(
             parsed["characters"][0],
-            {"id": "2", "name": "Eva", "movie": parsed, "related_character": parsed["characters"][1]},
+            {"id": "2", "type": "character", "name": "Eva", "movie": parsed, "related_character": parsed["characters"][1]},
         )
         self.assertEqual(
             parsed["characters"][1],
-            {"id": "3", "name": "Klara", "movie": parsed, "related_character": parsed["characters"][0]},
+            {"id": "3", "type": "character", "name": "Klara", "movie": parsed, "related_character": parsed["characters"][0]},
         )

@@ -9,15 +9,15 @@ from .parser import parse
 from .query import JsonAPIFilterValue, JsonAPIIncludeValue, JsonAPIQuery, JsonAPISortValue
 from .resource import JsonAPIResource, deserialize_resource
 from .resources_list import JsonAPIResourcesList
-from .schema import JsonAPIResourceSchema
+from .schema import JsonAPIResourceObject
 from .serializer import JsonType, serialize
 
-T = TypeVar("T", bound=JsonAPIResourceSchema)
+T = TypeVar("T", bound=JsonAPIResourceObject)
 
 
 class _JsonAPIBaseResource(ABC, Generic[T]):
     endpoint: str
-    schema: type[JsonAPIResourceSchema]
+    schema: type[JsonAPIResourceObject]
 
     def __init__(self, base_url: str, auth: AuthBase | None = None, include: JsonAPIIncludeValue | None = None) -> None:
         self.base_url = base_url
