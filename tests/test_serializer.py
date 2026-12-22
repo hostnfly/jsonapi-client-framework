@@ -4,6 +4,22 @@ from jsonapi_client.serializer import serialize
 
 
 class TestSerializer(TestCase):
+    def test_serializer_resource_type_and_id(self) -> None:
+        serialized = serialize(id="2", type="person", name="Lana Wachowski")
+
+        self.assertEqual(
+            serialized,
+            {
+                "data": {
+                    "id": "2",
+                    "type": "person",
+                    "attributes": {
+                        "name": "Lana Wachowski",
+                    },
+                },
+            },
+        )
+
     def test_serializer_resource_attribute(self) -> None:
         serialized = serialize(name="Lana Wachowski")
 

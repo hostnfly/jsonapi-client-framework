@@ -5,9 +5,9 @@ from requests import request
 from requests.auth import AuthBase
 from requests.models import Response
 
-from .schema import JsonAPIError, JsonAPIResourceSchema
+from .schema import JsonAPIError, JsonAPIResourceObject
 
-T = TypeVar("T", bound=JsonAPIResourceSchema)
+T = TypeVar("T", bound=JsonAPIResourceObject)
 
 DEFAULT_TIMEOUT = 10  # seconds
 HTTP_422_UNPROCESSABLE_ENTITY = 422

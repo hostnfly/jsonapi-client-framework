@@ -16,7 +16,7 @@ def parse(
             [parse(data=item, included=included, parsed_by_type_and_id=parsed_by_type_and_id) for item in data],
         )
 
-    parsed = {"id": data["id"]}
+    parsed = {"id": data["id"], "type": data["type"]}
     parsed_by_type = parsed_by_type_and_id.setdefault(data["type"], {})
     parsed_by_type[data["id"]] = parsed
     parsed.update(data["attributes"])

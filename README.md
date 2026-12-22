@@ -11,11 +11,11 @@ pip install jsonapi-client-framework
 ## Usage
 
 ```python
-from jsonapi_client import JsonAPICollection, JsonAPIResourceSchema
+from jsonapi_client import JsonAPICollection, JsonAPIResourceObject
 
 
 # Create your dataclass
-class Person(JsonAPIResourceSchema):
+class Person(JsonAPIResourceObject):
     first_name: str
     last_name: str
     year_of_birth: int
@@ -73,15 +73,15 @@ people_list = people.list(sort=["first_name", "last_name"]).all()
 ### Related resources
 
 ```python
-from jsonapi_client import JsonAPICollection, JsonAPIResourceIdentifier
+from jsonapi_client import JsonAPICollection, JsonAPIResourceObject
 
 
 @dataclass
-class Movie(JsonAPIResourceSchema):
+class Movie(JsonAPIResourceObject):
     title: str
     year: int
     # By default, the Json:API payload contain the identifer only (id and type)
-    director: Person | JsonAPIResourceIdentifier
+    director: Person | JsonAPIResourceObject
 
 
 class JsonAPIMovies(JsonAPICollection[Movie]):
@@ -92,7 +92,8 @@ class JsonAPIMovies(JsonAPICollection[Movie]):
 movies = Movies(base_url="https://your_api.domain.com/v1")
 # GET https://your_api.domain.com/v1/movies/178
 movie = movies.resource("178").get()
-movie.director.id  # => "7"
+movie.director.id    # => "7"
+movie.director.type  # => "person"
 
 movies_with_director = Movies(base_url="https://your_api.domain.com/v1", include="diretor")
 # GET https://your_api.domain.com/v1/movies/178?include=director
@@ -121,6 +122,8 @@ person = people.resource("49").get()
 #
 # {
 #   "data": {
+#     "id": "179",
+#     "type": "movie",
 #     "attributes": {
 #       "year": 1993
 #     },
@@ -133,7 +136,7 @@ person = people.resource("49").get()
 #     }
 #   }
 # }
-updated_movies = movies.resource("179").update(year=1993, director={"id": "55"})
+updated_movies = movies.resource("179").update(id="179", type="movie", year=1993, director={"id": "55"})
 ```
 
 ## Advanced features
@@ -152,14 +155,14 @@ people = People(base_url="https://your_api.domain.com/v1", auth=HTTPBasicAuth('u
 ### Sub-collections
 
 ```python
-from jsonapi_client import JsonAPIResourceSchema
+from jsonapi_client import JsonAPIResourceObject
 
 
-class Movie(JsonAPIResourceSchema):
+class Movie(JsonAPIResourceObject):
     title: str
 
 
-class Theater(JsonAPIResourceSchema):
+class Theater(JsonAPIResourceObject):
     name: str
 
 
@@ -187,15 +190,15 @@ theaters_list = movies.theaters().list().all()
 ### Sub-resources
 
 ```python
-from jsonapi_client import JsonAPIResourceSchema
+from jsonapi_client import JsonAPIResourceObject
 from jsonapi_client.resource import JsonAPIResource
 
 
-class Movie(JsonAPIResourceSchema):
+class Movie(JsonAPIResourceObject):
     title: str
 
 
-class Character(JsonAPIResourceSchema):
+class Character(JsonAPIResourceObject):
     name: str
 
 

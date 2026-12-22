@@ -16,6 +16,10 @@ def populate_value(
     key: str,
     value: list[Any] | dict[str, Any] | JsonType,
 ) -> None:
+    if key in ("id", "type"):
+        data[key] = value
+        return
+
     if isinstance(value, list) and isinstance(value[0], dict) and "id" in value[0]:
         relationships = data.setdefault("relationships", {})
         relationship = relationships.setdefault(key, {})
