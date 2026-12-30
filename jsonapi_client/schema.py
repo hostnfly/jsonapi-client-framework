@@ -10,7 +10,12 @@ class JsonAPIResourceObject:
     type: str
 
     def __eq__(self, other: object) -> bool:
-        return isinstance(other, self.__class__) and self.id == other.id and self.type == other.type
+        return (
+            isinstance(other, self.__class__)
+            and self.id == other.id
+            and self.type == other.type
+        )
+
 
 @dataclass_json
 @dataclass

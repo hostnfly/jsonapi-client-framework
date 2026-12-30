@@ -3,6 +3,8 @@ from unittest import TestCase
 
 from jsonapi_client.parser import parse
 
+TITLE_DAS_WEISSE_BAND = "Das weiße Band - Eine deutsche Kindergeschichte"
+
 
 class TestParser(TestCase):
     def test_parse(self) -> None:
@@ -11,7 +13,7 @@ class TestParser(TestCase):
                 "id": "1",
                 "type": "movie",
                 "attributes": {
-                    "title": "Das weiße Band - Eine deutsche Kindergeschichte",
+                    "title": TITLE_DAS_WEISSE_BAND,
                 },
                 "relationships": {
                     "director": {
@@ -38,9 +40,15 @@ class TestParser(TestCase):
 
         self.assertEqual(parsed["id"], "1")
         self.assertEqual(parsed["type"], "movie")
-        self.assertEqual(parsed["title"], "Das weiße Band - Eine deutsche Kindergeschichte")
+        self.assertEqual(parsed["title"], TITLE_DAS_WEISSE_BAND)
         self.assertEqual(parsed["director"], {"id": "1", "type": "person"})
-        self.assertEqual(parsed["characters"], [{"id": "2", "type": "character"}, {"id": "3", "type": "character"}])
+        self.assertEqual(
+            parsed["characters"],
+            [
+                {"id": "2", "type": "character"},
+                {"id": "3", "type": "character"},
+            ],
+        )
 
     def test_parse_list(self) -> None:
         parsed = cast("list", parse(
@@ -49,7 +57,7 @@ class TestParser(TestCase):
                     "id": "1",
                     "type": "movie",
                     "attributes": {
-                        "title": "Das weiße Band - Eine deutsche Kindergeschichte",
+                        "title": TITLE_DAS_WEISSE_BAND,
                     },
                 },
                 {
@@ -64,7 +72,7 @@ class TestParser(TestCase):
 
         self.assertEqual(parsed[0]["id"], "1")
         self.assertEqual(parsed[0]["type"], "movie")
-        self.assertEqual(parsed[0]["title"], "Das weiße Band - Eine deutsche Kindergeschichte")
+        self.assertEqual(parsed[0]["title"], TITLE_DAS_WEISSE_BAND)
         self.assertEqual(parsed[1]["id"], "2")
         self.assertEqual(parsed[1]["type"], "movie")
         self.assertEqual(parsed[1]["title"], "Funny Games")
@@ -75,7 +83,7 @@ class TestParser(TestCase):
                 "id": "1",
                 "type": "movie",
                 "attributes": {
-                    "title": "Das weiße Band - Eine deutsche Kindergeschichte",
+                    "title": TITLE_DAS_WEISSE_BAND,
                 },
                 "relationships": {
                     "director": {
@@ -91,8 +99,8 @@ class TestParser(TestCase):
                                 "type": "character",
                             },
                             {
-                              "id": "3",
-                              "type": "character",
+                                "id": "3",
+                                "type": "character",
                             },
                         ],
                     },
@@ -158,13 +166,33 @@ class TestParser(TestCase):
 
         self.assertEqual(parsed["id"], "1")
         self.assertEqual(parsed["type"], "movie")
-        self.assertEqual(parsed["title"], "Das weiße Band - Eine deutsche Kindergeschichte")
-        self.assertEqual(parsed["director"], {"id": "1", "type": "person", "name": "Michael Haneke", "favorite_movie": None})
+        self.assertEqual(parsed["title"], TITLE_DAS_WEISSE_BAND)
+        self.assertEqual(
+            parsed["director"],
+            {
+                "id": "1",
+                "type": "person",
+                "name": "Michael Haneke",
+                "favorite_movie": None,
+            },
+        )
         self.assertEqual(
             parsed["characters"][0],
-            {"id": "2", "type": "character", "name": "Eva", "movie": parsed, "related_character": parsed["characters"][1]},
+            {
+                "id": "2",
+                "type": "character",
+                "name": "Eva",
+                "movie": parsed,
+                "related_character": parsed["characters"][1],
+            },
         )
         self.assertEqual(
             parsed["characters"][1],
-            {"id": "3", "type": "character", "name": "Klara", "movie": parsed, "related_character": parsed["characters"][0]},
+            {
+                "id": "3",
+                "type": "character",
+                "name": "Klara",
+                "movie": parsed,
+                "related_character": parsed["characters"][0],
+            },
         )

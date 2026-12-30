@@ -6,7 +6,12 @@ from requests.auth import AuthBase
 
 from .client import JsonAPIClient
 from .parser import parse
-from .query import JsonAPIFilterValue, JsonAPIIncludeValue, JsonAPIQuery, JsonAPISortValue
+from .query import (
+    JsonAPIFilterValue,
+    JsonAPIIncludeValue,
+    JsonAPIQuery,
+    JsonAPISortValue,
+)
 from .resource import JsonAPIResource, deserialize_resource
 from .resources_list import JsonAPIResourcesList
 from .schema import JsonAPIResourceObject
@@ -19,14 +24,21 @@ class _JsonAPIBaseResource(ABC, Generic[T]):
     endpoint: str
     schema: type[JsonAPIResourceObject]
 
-    def __init__(self, base_url: str, auth: AuthBase | None = None, include: JsonAPIIncludeValue | None = None) -> None:
+    def __init__(
+        self,
+        base_url: str,
+        auth: AuthBase | None = None,
+        include: JsonAPIIncludeValue | None = None,
+    ) -> None:
         self.base_url = base_url
         self.auth = auth
         self.include = include
 
     @property
     def _client(self) -> JsonAPIClient[T]:
-        return JsonAPIClient[T](url=f"{self.base_url}{self.endpoint}", auth=self.auth)
+        return JsonAPIClient[T](
+            url=f"{self.base_url}{self.endpoint}", auth=self.auth
+        )
 
     def create(self, **kwargs: list[Any] | dict[str, Any] | JsonType) -> T:
         query = JsonAPIQuery(include=self.include)
@@ -39,7 +51,9 @@ class _JsonAPIBaseResource(ABC, Generic[T]):
 
 class JsonAPISingleton(_JsonAPIBaseResource[T]):
     def resource(self) -> JsonAPIResource[T]:
-        return JsonAPIResource[T](self.schema, client=self._client, include=self.include)
+        return JsonAPIResource[T](
+            self.schema, client=self._client, include=self.include
+        )
 
 
 class JsonAPICollection(_JsonAPIBaseResource[T]):
@@ -56,7 +70,9 @@ class JsonAPICollection(_JsonAPIBaseResource[T]):
     def resource(self, resource_id: str) -> JsonAPIResource[T]:
         url = f"{self.base_url}{self.endpoint}/{quote(resource_id)}"
         client = JsonAPIClient[T](url=url, auth=self.auth)
-        return JsonAPIResource[T](self.schema, client=client, include=self.include)
+        return JsonAPIResource[T](
+            self.schema, client=client, include=self.include
+        )
 
     def list(
         self,

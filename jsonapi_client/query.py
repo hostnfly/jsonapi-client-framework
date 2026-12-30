@@ -1,7 +1,9 @@
 from datetime import date
 from typing import Any, TypeAlias
 
-JsonAPIFilterValue: TypeAlias = str | int | bool | date | list[str] | list[date]
+JsonAPIFilterValue: TypeAlias = (
+    str | int | bool | date | list[str] | list[date]
+)
 JsonAPISortValue: TypeAlias = str | list[str]
 JsonAPIIncludeValue: TypeAlias = str | list[str]
 
@@ -28,11 +30,16 @@ class JsonAPIQuery:
         }
 
     @classmethod
-    def filter_params(cls, filters: dict[str, JsonAPIFilterValue] | None) -> dict[str, str]:
+    def filter_params(
+        cls, filters: dict[str, JsonAPIFilterValue] | None
+    ) -> dict[str, str]:
         if filters is None:
             return {}
 
-        return {f"filter[{k}]": cls.to_query_param_value(v) for k, v in filters.items()}
+        return {
+            f"filter[{k}]": cls.to_query_param_value(v)
+            for k, v in filters.items()
+        }
 
     @classmethod
     def sort_params(cls, sort: JsonAPISortValue | None) -> dict[str, str]:
@@ -49,14 +56,18 @@ class JsonAPIQuery:
         return {f"page[{k}]": v for k, v in page.items()}
 
     @classmethod
-    def include_params(cls, include: JsonAPIIncludeValue | None) -> dict[str, str]:
+    def include_params(
+        cls, include: JsonAPIIncludeValue | None
+    ) -> dict[str, str]:
         if include is None:
             return {}
 
         return {"include": cls.to_query_param_value(include)}
 
     @staticmethod
-    def to_query_param_value(value: JsonAPIFilterValue | JsonAPISortValue) -> str:
+    def to_query_param_value(
+        value: JsonAPIFilterValue | JsonAPISortValue,
+    ) -> str:
         if isinstance(value, bool):
             return str(value).lower()
 
