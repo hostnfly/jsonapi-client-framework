@@ -25,7 +25,7 @@ def parse(
     parsed = {"id": data["id"], "type": data["type"]}
     parsed_by_type = parsed_by_type_and_id.setdefault(data["type"], {})
     parsed_by_type[data["id"]] = parsed
-    parsed.update(data["attributes"])
+    parsed.update(data.get("attributes", {}))
     if data.get("relationships", None):
         parsed.update(
             {
