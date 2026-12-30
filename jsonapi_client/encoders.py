@@ -2,7 +2,7 @@ from collections.abc import Callable
 from datetime import datetime
 from typing import Any
 
-import jsonpickle  # type: ignore[import-untyped]
+import jsonpickle
 
 from .parser import Json
 
@@ -13,12 +13,15 @@ class JsonEncoder(jsonpickle.handlers.BaseHandler):
     def __init__(self, func: Callable[..., JsonValue]) -> None:
         self.func = func
 
-    def flatten(self, obj: Any, data: dict[str, Any]) -> JsonValue:
+    def flatten(  # type: ignore[override]
+        self, obj: Any, data: dict[str, Any]
+    ) -> JsonValue:
         return self.func(obj)
 
 
 def register(type: type, func: Callable[..., JsonValue]) -> None:
-    jsonpickle.handlers.registry.register(type, JsonEncoder(func))
+    registry = jsonpickle.handlers.registry
+    registry.register(type, JsonEncoder(func))  # type: ignore[arg-type]
 
 
 def to_timestamp(obj: datetime) -> float:

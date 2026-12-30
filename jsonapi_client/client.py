@@ -1,6 +1,6 @@
 from typing import Any, Generic, TypeVar, cast
 
-import jsonpickle  # type: ignore[import-untyped]
+import jsonpickle
 from requests import request
 from requests.auth import AuthBase
 from requests.models import Response
