@@ -9,11 +9,15 @@ from .serializer import JsonType, serialize
 
 T = TypeVar("T", bound=JsonAPIResourceObject)
 
-def deserialize_resource(schema: type[JsonAPIResourceObject], parsed: dict[str, Any]) -> JsonAPIResourceObject:
+
+def deserialize_resource(
+    schema: type[JsonAPIResourceObject], parsed: dict[str, Any]
+) -> JsonAPIResourceObject:
     if isinstance(cast("JsonAPIResourceObject", schema), UnionType):
         for schema_type in get_args(schema):
             try:
-                return cast("JsonAPIResourceObject", cast("Any", schema_type).from_dict(parsed))
+                result = cast("Any", schema_type).from_dict(parsed)
+                return cast("JsonAPIResourceObject", result)
             except KeyError as e:
                 last_error = e
         raise last_error
@@ -22,7 +26,13 @@ def deserialize_resource(schema: type[JsonAPIResourceObject], parsed: dict[str, 
 
 
 class JsonAPIResource(Generic[T]):
-    def __init__(self, schema: type[JsonAPIResourceObject], *, client: JsonAPIClient, include: JsonAPIIncludeValue | None = None) -> None:
+    def __init__(
+        self,
+        schema: type[JsonAPIResourceObject],
+        *,
+        client: JsonAPIClient,
+        include: JsonAPIIncludeValue | None = None,
+    ) -> None:
         self.client = client
         self.schema = schema
         self.include = include
@@ -46,4 +56,3 @@ class JsonAPIResource(Generic[T]):
         payload = self.client.delete()
         parsed = cast("dict[str, Any]", parse(**payload))
         return cast("T", deserialize_resource(self.schema, parsed))
-

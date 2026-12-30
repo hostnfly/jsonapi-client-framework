@@ -2,6 +2,7 @@ from typing import Any, cast
 
 Json = dict[str, Any] | list[dict[str, Any]]
 
+
 def parse(
     data: Json,
     included: list[dict[str, Any]] | None = None,
@@ -11,10 +12,15 @@ def parse(
     included = included or []
     parsed_by_type_and_id = parsed_by_type_and_id or {}
     if isinstance(data, list):
-        return cast(
-            "list[dict[str, Any]]",
-            [parse(data=item, included=included, parsed_by_type_and_id=parsed_by_type_and_id) for item in data],
-        )
+        items = [
+            parse(
+                data=item,
+                included=included,
+                parsed_by_type_and_id=parsed_by_type_and_id,
+            )
+            for item in data
+        ]
+        return cast("list[dict[str, Any]]", items)
 
     parsed = {"id": data["id"], "type": data["type"]}
     parsed_by_type = parsed_by_type_and_id.setdefault(data["type"], {})
@@ -23,11 +29,14 @@ def parse(
     if data.get("relationships", None):
         parsed.update(
             {
-                key: parse_relationship(key, value["data"], included, parsed_by_type_and_id)
+                key: parse_relationship(
+                    key, value["data"], included, parsed_by_type_and_id
+                )
                 for key, value in data["relationships"].items()
             },
         )
     return parsed
+
 
 def parse_relationship(
     key: str,
@@ -39,10 +48,11 @@ def parse_relationship(
         return None
 
     if isinstance(data, list):
-        return cast(
-            "list[dict[str, Any]]",
-            [parse_relationship(key, d, included, parsed_by_type_and_id) for d in data],
-        )
+        items = [
+            parse_relationship(key, d, included, parsed_by_type_and_id)
+            for d in data
+        ]
+        return cast("list[dict[str, Any]]", items)
 
     cached = parsed_by_type_and_id.get(data["type"], {}).get(data["id"], None)
     if cached:
@@ -50,18 +60,24 @@ def parse_relationship(
 
     included_data = find_included_data(data, included)
     if included_data:
-        return parse(data=included_data, included=included, parsed_by_type_and_id=parsed_by_type_and_id)
+        return parse(
+            data=included_data,
+            included=included,
+            parsed_by_type_and_id=parsed_by_type_and_id,
+        )
 
     return data
+
 
 def find_included_data(
     identifier: dict[str, Any],
     included: list[dict[str, Any]],
 ) -> Json | None:
     for element in included:
-        if element["id"] == identifier["id"] and element["type"] == identifier["type"]:
+        if (
+            element["id"] == identifier["id"]
+            and element["type"] == identifier["type"]
+        ):
             return element
 
     return None
-
-

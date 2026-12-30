@@ -4,7 +4,9 @@ from typing import Any
 JsonType = int | float | str | bool | date | datetime | None
 
 
-def serialize(**kwargs: list[Any] | dict[str, Any] | JsonType) -> dict[str, Any]:
+def serialize(
+    **kwargs: list[Any] | dict[str, Any] | JsonType,
+) -> dict[str, Any]:
     data: dict[str, Any] = {}
     for key, value in kwargs.items():
         populate_value(data, key, value)
@@ -20,7 +22,11 @@ def populate_value(
         data[key] = value
         return
 
-    if isinstance(value, list) and isinstance(value[0], dict) and "id" in value[0]:
+    if (
+        isinstance(value, list)
+        and isinstance(value[0], dict)
+        and "id" in value[0]
+    ):
         relationships = data.setdefault("relationships", {})
         relationship = relationships.setdefault(key, {})
         relationship_data = relationship.setdefault("data", [])
@@ -47,4 +53,3 @@ def populate_value(
         attributes[key] = value
     if isinstance(attribute, list):
         attribute.append(value)
-

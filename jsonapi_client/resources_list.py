@@ -2,7 +2,12 @@ from typing import Any, Generic, TypeVar, cast
 
 from .client import JsonAPIClient
 from .parser import parse
-from .query import JsonAPIFilterValue, JsonAPIIncludeValue, JsonAPIQuery, JsonAPISortValue
+from .query import (
+    JsonAPIFilterValue,
+    JsonAPIIncludeValue,
+    JsonAPIQuery,
+    JsonAPISortValue,
+)
 from .resource import deserialize_resource
 from .schema import JsonAPIResourceObject
 
@@ -37,13 +42,21 @@ class JsonAPIResourcesList(Generic[T]):
             next_page = meta.get("pagination", {}).get("next")
         return results
 
-    def paginated(self, page: int | None = None, size: int | None = None) -> tuple[list[T], dict[str, Any]]:
+    def paginated(
+        self, page: int | None = None, size: int | None = None
+    ) -> tuple[list[T], dict[str, Any]]:
         jsonapi_page = {} if page is None else {"number": page}
         size = size or self.default_page_size
         if size is not None:
             jsonapi_page["size"] = size
-        query = JsonAPIQuery(filters=self.filters, sort=self.sort, page=jsonapi_page, include=self.include)
+        query = JsonAPIQuery(
+            filters=self.filters,
+            sort=self.sort,
+            page=jsonapi_page,
+            include=self.include,
+        )
         params = {**query.to_request_params(), **self.extra_params}
         payload = self.client.get(params)
         parsed = cast("list", parse(**payload))
-        return cast("list[T]", [deserialize_resource(self.schema, p) for p in parsed]), payload["meta"]
+        resources = [deserialize_resource(self.schema, p) for p in parsed]
+        return cast("list[T]", resources), payload["meta"]
