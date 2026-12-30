@@ -77,6 +77,26 @@ class TestParser(TestCase):
         self.assertEqual(parsed[1]["type"], "movie")
         self.assertEqual(parsed[1]["title"], "Funny Games")
 
+    def test_parse_without_attributes(self) -> None:
+        parsed = cast("dict", parse(
+            data={
+                "id": "1",
+                "type": "movie",
+                "relationships": {
+                    "director": {
+                        "data": {
+                            "id": "1",
+                            "type": "person",
+                        },
+                    },
+                },
+            },
+        ))
+
+        self.assertEqual(parsed["id"], "1")
+        self.assertEqual(parsed["type"], "movie")
+        self.assertEqual(parsed["director"], {"id": "1", "type": "person"})
+
     def test_parse_included_recursive(self) -> None:
         parsed = cast("dict", parse(
             data={
