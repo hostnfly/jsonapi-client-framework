@@ -19,6 +19,12 @@ class JsonAPIResourceObject:
 
 @dataclass_json
 @dataclass
+class JsonAPIResourceIdentifier(JsonAPIResourceObject):
+    pass
+
+
+@dataclass_json
+@dataclass
 class JsonAPIError:
     status: str
     detail: str
